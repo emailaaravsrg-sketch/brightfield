@@ -156,6 +156,7 @@ class BinarizationConfigGUI:
     minimum_island_size: tk.IntVar = field(init=False)
     enable_physical_units: tk.BooleanVar = field(init=False)
     invert_binarization: tk.BooleanVar = field(init=False)
+    is_brightfield: tk.BooleanVar = field(init=False)
 
     def __post_init__(self):
         self.threshold_offset = tk.DoubleVar(value=self._core_config.threshold_offset)
@@ -166,6 +167,7 @@ class BinarizationConfigGUI:
         self.minimum_island_size = tk.IntVar(value=self._core_config.minimum_island_size)
         self.enable_physical_units = tk.BooleanVar(value=self._core_config.enable_physical_units)
         self.invert_binarization = tk.BooleanVar(value=self._core_config.invert_binarization)
+        self.is_brightfield = tk.BooleanVar(value=self._core_config.is_brightfield)
 
     @property
     def config(self) -> BinarizationConfig:
@@ -179,6 +181,7 @@ class BinarizationConfigGUI:
             minimum_island_size=self.minimum_island_size.get(),
             enable_physical_units=self.enable_physical_units.get(),
             invert_binarization=self.invert_binarization.get(),
+            is_brightfield=self.is_brightfield.get(),
         )
 
     def update_gui(self, new_config: BinarizationConfig):
@@ -192,6 +195,7 @@ class BinarizationConfigGUI:
         self.minimum_island_size.set(new_config.minimum_island_size)
         self.enable_physical_units.set(new_config.enable_physical_units)
         self.invert_binarization.set(new_config.invert_binarization)
+        self.is_brightfield.set(new_config.is_brightfield)
 
 @dataclass
 class OpticalFlowConfigGUI:
