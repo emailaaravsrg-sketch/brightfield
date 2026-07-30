@@ -99,6 +99,7 @@ def analyze_binarization(video: np.ndarray, name: str, bin_config: BinarizationC
     um_pixel_ratio = in_config.um_pixel_ratio
     binning_factor = bin_config.bin_factor
     convert_units = bin_config.enable_physical_units
+    is_brightfield = bin_config.is_brightfield
     
     frame_indices, frame_step = find_analysis_frames(video, frame_step)
 
@@ -134,7 +135,7 @@ def analyze_binarization(video: np.ndarray, name: str, bin_config: BinarizationC
     for frame_idx in frame_indices:
         frame = video[frame_idx]
         image_autocorrelation, rad_avg = spatial_image_autocorrelation(frame)
-        new_frame = binarize(frame, threshold_offset, binning_factor)
+        new_frame = binarize(frame, threshold_offset, binning_factor, is_brightfield=is_brightfield)
         if bin_config.invert_binarization:
             new_frame = invert_frame(new_frame)
         if frame_idx in save_spots and out_config.save_visualizations:
