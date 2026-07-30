@@ -156,6 +156,7 @@ class BinarizationConfig(BaseConfig):
     minimum_island_size: int = 1
     enable_physical_units: bool = False
     invert_binarization: bool = False
+    is_brightfield: bool = False
 
 
 @dataclass
