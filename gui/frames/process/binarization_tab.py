@@ -1,5 +1,5 @@
 import os, threading
-
+from utils import groupAvg
 import tkinter as tk
 from tkinter import ttk, filedialog
 
@@ -65,7 +65,14 @@ def create_binarization_frame(
         "Invert the binarized image"
     )
     row_b += 1
-
+create_option_section(
+        frame,
+        row_b,
+        cb.is_brightfield,
+        "Brightfield",
+        "If you're analyzing images from a brightfield microscope"
+    )
+    row_b += 1
 
     # Binarization Threshold with scale
     threshold_label = tk.Label(frame, text="Binarization Threshold:")
@@ -316,10 +323,17 @@ def create_binarization_frame(
             invert_binarization = cb.invert_binarization.get()
         except tk.TclError as e:
             offset, bin_factor, min_island_size, invert_binarization = 0.1, 2, 1, False
-        bin_arr = binarize(img, offset, bin_factor, min_island_size)
+            is_brightfield = cb.is_brightfield.get()
+        if scale > 1:
+            small_for_binarize = groupAvg(img, scale)
+        else:
+            small_for_binarize = img
+        bin_arr = binarize(small_for_binarize, offset, bin_factor, min_island_size, is_brightfield=is_brightfield)
         if invert_binarization:
             bin_arr = invert_frame(bin_arr)
-        small_bin = bin_arr[::scale, ::scale]
+        bh, bw = bin_arr.shape
+        bin_scale = max(1, int(max(bh, bw) / max_px) + 1)
+        small_bin = bin_arr[::bin_scale, ::bin_scale]
         ax_bin.clear()
         ax_bin.imshow(small_bin, cmap="gray", interpolation="nearest")
         ax_bin.axis("off")
@@ -390,6 +404,7 @@ def create_binarization_frame(
     cp.preview_frame_number.trace_add("write", load_preview_frame)
     cb.minimum_island_size.trace_add("write", update_preview)
     cb.invert_binarization.trace_add("write", update_preview)
+    cb.is_brightfield.trace_add("write", update_preview)
 
     # Initialize preview
     load_preview_frame()
